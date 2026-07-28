@@ -14,6 +14,7 @@ const ANDROID_EFFICIENCY_ID_BASE: &'static str = "01144";
 const FIRECRACKER_ID_BASE: &'static str = "47007";
 const FLASH_OF_LIGHT_ID_BASE: &'static str = "47008";
 const PLASMOID_ENERGY_ID_BASE: &'static str = "47010";
+const PHOTOGRAPHIC_REFLEXES_ID_BASE: &'static str = "60040";
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -200,6 +201,7 @@ pub fn uuid(code: &str) -> Uuid {
         || code.contains(FIRECRACKER_ID_BASE)
         || code.contains(FLASH_OF_LIGHT_ID_BASE)
         || code.contains(PLASMOID_ENERGY_ID_BASE)
+        || code.contains(PHOTOGRAPHIC_REFLEXES_ID_BASE)
     {
         code
     } else {

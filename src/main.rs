@@ -1,6 +1,7 @@
 mod cerebro;
 mod cli;
 mod dragncards;
+mod fear_no_evil;
 mod marvelcdb;
 
 use clap::Parser;

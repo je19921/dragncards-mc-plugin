@@ -6,7 +6,7 @@ use crate::{
         self,
         decks::{ActionList, DeckList, DeckMenu, PreBuiltDeck, SubMenu},
     },
-    marvelcdb,
+    fear_no_evil, marvelcdb,
 };
 use atoi::atoi;
 use indexmap::IndexMap;
@@ -275,6 +275,12 @@ pub async fn execute(args: DecksArgs) {
         );
     }
 
+    if !pre_built_decks.contains_key("Echo (Hero)") {
+        for (label, deck) in fear_no_evil::pre_built_decks(&marvelcdb_cards) {
+            pre_built_decks.insert(label, deck);
+        }
+    }
+
     // core set heroes
     let doc = dragncards::core_set_hero::Doc::from_fixture();
     for (name, cards) in doc.heroes.into_iter() {
@@ -387,6 +393,7 @@ pub async fn execute(args: DecksArgs) {
         );
     }
 
+    let has_fear_no_evil_heroes = pre_built_decks.contains_key("Echo (Hero)");
     let json =
         serde_json::to_string_pretty(&dragncards::decks::PreBuiltDeckDoc { pre_built_decks })
             .unwrap();
@@ -467,6 +474,31 @@ pub async fn execute(args: DecksArgs) {
                     }
                     SetType::Supplementary => (),
                 };
+            }
+        }
+    }
+    if has_fear_no_evil_heroes {
+        let hero_deck_lists = root_deck_lists
+            .entry(DeckListRootKey::Heroes)
+            .or_insert_with(|| Vec::new());
+        for deck_list in fear_no_evil::hero_deck_lists() {
+            if !hero_deck_lists
+                .iter()
+                .any(|existing| existing.deck_list_id == deck_list.deck_list_id)
+            {
+                hero_deck_lists.push(deck_list);
+            }
+        }
+
+        let nemesis_deck_lists = root_deck_lists
+            .entry(DeckListRootKey::NemesisSets)
+            .or_insert_with(|| Vec::new());
+        for deck_list in fear_no_evil::nemesis_deck_lists() {
+            if !nemesis_deck_lists
+                .iter()
+                .any(|existing| existing.deck_list_id == deck_list.deck_list_id)
+            {
+                nemesis_deck_lists.push(deck_list);
             }
         }
     }

@@ -5,16 +5,37 @@ const CARDS_API: &str = "https://marvelcdb.com/api/public/cards/?encounter=1";
 #[allow(dead_code)]
 const PACKS_API: &str = "https://marvelcdb.com/api/public/packs";
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[allow(dead_code)]
 pub struct Card {
     pub name: String,
+    pub real_name: Option<String>,
+    pub subname: Option<String>,
     pub type_code: TypeCode,
+    pub faction_code: String,
     pub pack_code: String,
     pub code: String,
     pub position: u32,
+    pub set_position: Option<u32>,
+    pub card_set_name: Option<String>,
+    pub card_set_type_name_code: Option<String>,
+    pub traits: Option<String>,
+    pub real_traits: Option<String>,
+    pub text: Option<String>,
+    pub real_text: Option<String>,
     pub quantity: u32,
     pub deck_limit: Option<u32>,
+    pub hand_size: Option<u32>,
+    pub health: Option<i64>,
+    pub base_threat: Option<i64>,
+    pub threat: Option<i64>,
+    pub boost: Option<i64>,
+    pub scheme_acceleration: Option<i64>,
+    pub scheme_crisis: Option<i64>,
+    pub scheme_amplify: Option<i64>,
+    pub scheme_hazard: Option<i64>,
+    pub permanent: Option<bool>,
+    pub imagesrc: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -29,7 +50,7 @@ pub struct Pack {
     pub id: u32,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TypeCode {
     Hero,

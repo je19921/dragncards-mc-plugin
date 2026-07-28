@@ -1,4 +1,4 @@
-use crate::{cerebro, dragncards::database::Card};
+use crate::{cerebro, dragncards::database::Card, fear_no_evil, marvelcdb};
 use csv::WriterBuilder;
 use futures::{stream, StreamExt};
 use std::{collections::HashMap, path::Path};
@@ -23,6 +23,7 @@ pub struct DatabaseArgs {
 pub async fn execute(args: DatabaseArgs) {
     let pack_handler = tokio::spawn(cerebro::get_packs(Some(args.offline)));
     let card_handler = tokio::spawn(cerebro::get_cards(Some(args.offline)));
+    let marvelcdb_handler = tokio::spawn(marvelcdb::get_cards(Some(args.offline)));
     let pack_map: HashMap<Uuid, cerebro::Pack> = pack_handler
         .await
         .unwrap()
@@ -51,6 +52,10 @@ pub async fn execute(args: DatabaseArgs) {
         })
         .flatten()
         .collect();
+    let marvelcdb_cards = marvelcdb_handler.await.unwrap().unwrap();
+    if !fear_no_evil::contains_fear_no_evil(&cards) {
+        cards.extend(fear_no_evil::database_cards(&marvelcdb_cards));
+    }
     cards.sort_by(|a, b| a.cerebro_id.cmp(&b.cerebro_id));
     if let Some(download_path) = args.download {
         let download_server = &args
